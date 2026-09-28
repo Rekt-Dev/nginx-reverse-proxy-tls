@@ -1,0 +1,32 @@
+upstream app {
+    server 127.0.0.1:{{ backend_port }};
+}
+
+server {
+    listen {{ backend_port }};
+    server_name _;
+    root {{ backend_docroot }};
+    index index.html;
+}
+
+server {
+    listen 443 ssl;
+    server_name {{ server_name }};
+
+    ssl_certificate     {{ ssl_cert }};
+    ssl_certificate_key {{ ssl_key }};
+
+    location / {
+        proxy_pass http://app;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+server {
+    listen 80;
+    server_name {{ server_name }};
+    return 301 https://$host$request_uri;
+}

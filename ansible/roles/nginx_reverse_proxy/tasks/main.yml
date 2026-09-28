@@ -1,0 +1,63 @@
+- name: Install nginx and openssl
+  apt:
+    name:
+      - nginx
+      - openssl
+    state: present
+    update_cache: true
+
+- name: Ensure backend docroot exists
+  file:
+    path: "{{ backend_docroot }}"
+    state: directory
+    mode: "0755"
+
+- name: Deploy backend index page
+  template:
+    src: index.html.j2
+    dest: "{{ backend_docroot }}/index.html"
+    mode: "0644"
+
+- name: Ensure ssl directory exists
+  file:
+    path: "{{ ssl_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Generate self-signed certificate
+  command: >
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048
+    -keyout {{ ssl_key }} -out {{ ssl_cert }}
+    -subj "/CN={{ server_name }}"
+  args:
+    creates: "{{ ssl_cert }}"
+
+- name: Deploy reverse-proxy vhost
+  template:
+    src: demo.conf.j2
+    dest: /etc/nginx/sites-available/demo
+    mode: "0644"
+  notify: reload nginx
+
+- name: Enable demo site
+  file:
+    src: /etc/nginx/sites-available/demo
+    dest: /etc/nginx/sites-enabled/demo
+    state: link
+  notify: reload nginx
+
+- name: Disable default site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload nginx
+
+- name: Open firewall for nginx
+  community.general.ufw:
+    rule: allow
+    name: Nginx Full
+  ignore_errors: true
+
+- name: Validate nginx config
+  command: nginx -t
+  changed_when: false

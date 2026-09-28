@@ -1,0 +1,9 @@
+# never commit private keys or certs
+*.key
+*.crt
+*.pem
+ssl/
+
+# os cruft
+.DS_Store
+Thumbs.db
