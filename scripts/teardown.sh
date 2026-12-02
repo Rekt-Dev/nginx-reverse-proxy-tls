@@ -11,7 +11,7 @@ fi
 
 echo "[*] Removing backend docroots and cert"
 sudo rm -rf /var/www/backend /var/www/backend1 /var/www/backend2 /var/www/backend3
-sudo rm -rf /etc/nginx/ssl/lab.crt /etc/nginx/ssl/lab.key
+sudo rm -rf /etc/nginx/ssl/proxy.crt /etc/nginx/ssl/proxy.key
 
 echo "[*] Testing and reloading"
 sudo nginx -t

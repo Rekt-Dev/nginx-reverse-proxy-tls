@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SERVER_NAME="${SERVER_NAME:-192.168.1.115}"
+SERVER_NAME="${SERVER_NAME:-10.0.0.115}"
 
 echo "[*] Deploying load-balanced (3-backend) reverse proxy for ${SERVER_NAME}"
 
@@ -15,10 +15,10 @@ done
 
 echo "[*] Generating self-signed cert (skips if present)"
 sudo mkdir -p /etc/nginx/ssl
-if [ ! -f /etc/nginx/ssl/lab.crt ]; then
+if [ ! -f /etc/nginx/ssl/proxy.crt ]; then
     sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-        -keyout /etc/nginx/ssl/lab.key \
-        -out /etc/nginx/ssl/lab.crt \
+        -keyout /etc/nginx/ssl/proxy.key \
+        -out /etc/nginx/ssl/proxy.crt \
         -subj "/CN=${SERVER_NAME}"
 fi
 

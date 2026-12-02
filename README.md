@@ -1,6 +1,6 @@
-# nginx Reverse Proxy + TLS Lab
+# nginx Reverse Proxy + TLS
 
-A minimal, reproducible lab that stands up **nginx as a TLS-terminating reverse proxy** in front of backend app servers on Ubuntu Server, then extends it into a **load balancer**. Covers the request path, TLS handling, and firewall integration end to end.
+A minimal, reproducible setup that stands up **nginx as a TLS-terminating reverse proxy** in front of backend app servers on Ubuntu Server, then extends it into a **load balancer**. Covers the request path, TLS handling, and firewall integration end to end.
 
 ## Roadmap
 
@@ -17,7 +17,7 @@ Planned integration:
 - [ ] Install issued cert + chain (fullchain) on nginx; reload and verify trusted from a domain-joined client.
 - [ ] Document the end-to-end CSR -> AD CS -> nginx flow in `docs/adcs-cert.md`.
 
-This bridges the Linux reverse-proxy side of the lab with a Windows AD/PKI backend — a hybrid-infra
+This bridges the Linux reverse-proxy side of the environment with a Windows AD/PKI backend — a hybrid-windows-linux-infra
 integration and demo, not a throwaway self-signed setup.
 
 ## What it covers
@@ -64,18 +64,18 @@ Clone onto the Ubuntu server, then:
 
 ```bash
 # single-backend reverse proxy
-SERVER_NAME=192.168.1.115 ./scripts/setup.sh
-curl -k https://192.168.1.115
+SERVER_NAME=10.0.0.115 ./scripts/setup.sh
+curl -k https://10.0.0.115
 
 # load-balanced variant (watch it rotate backends)
-SERVER_NAME=192.168.1.115 ./scripts/setup-loadbalanced.sh
-for i in $(seq 6); do curl -ks https://192.168.1.115 | grep instance; done
+SERVER_NAME=10.0.0.115 ./scripts/setup-loadbalanced.sh
+for i in $(seq 6); do curl -ks https://10.0.0.115 | grep instance; done
 
 # clean up
 ./scripts/teardown.sh
 ```
 
-`SERVER_NAME` defaults to `192.168.1.115`; override it for your host.
+`SERVER_NAME` defaults to `10.0.0.115`; override it for your host.
 
 ## Requirements
 
@@ -85,5 +85,5 @@ for i in $(seq 6); do curl -ks https://192.168.1.115 | grep instance; done
 
 ## Notes
 
-- The self-signed cert triggers a browser warning by design; click through for the lab.
+- The self-signed cert triggers a browser warning by design; click through for the demo.
 - Certs and keys are gitignored and never committed.
